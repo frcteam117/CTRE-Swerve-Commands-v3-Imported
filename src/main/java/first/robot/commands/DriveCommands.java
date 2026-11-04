@@ -185,7 +185,12 @@ public class DriveCommands {
     }
 
     public static Command resetAngleCommand(Drive drive) {
-        return drive.runOnce(Drive.resetOdometry(drive));
+        // return drive.runOnce(Drive.resetOdometry(drive));
+        return drive.run(
+            coroutine -> {
+                Drive.resetOdometry(drive);
+            }
+        ).named("resetAngleCommand");
     }
   
   public static Command joystickDriveAtAngleSequence(
