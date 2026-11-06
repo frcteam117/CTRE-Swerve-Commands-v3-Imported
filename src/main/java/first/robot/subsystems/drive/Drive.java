@@ -20,6 +20,7 @@ import com.pathplanner.lib.util.PathPlannerLogging;
 // import org.wpilib.hardware.hal.FRCNetComm.tResourceType;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.controller.ProfiledPIDController;
 import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
 import org.wpilib.math.geometry.Pose2d;
@@ -36,6 +37,9 @@ import org.wpilib.math.numbers.N3;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.trajectory.TrapezoidProfile;
 import org.wpilib.math.util.MathUtil;
+import org.wpilib.networktables.DoubleArraySubscriber;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 // import org.wpilib.util.Alert.*;
 // import org.wpilib.util.Alert.AlertType;
@@ -52,6 +56,8 @@ import org.wpilib.command3.*;
 import first.robot.Constants;
 import first.robot.Constants.Mode;
 import first.robot.generated.TunerConstants;
+import first.robot.subsystems.vision.VisionConstants;
+import first.robot.subsystems.vision.VisionConstants.PoseObservationType;
 import first.robot.util.LocalADStarAK;
 import first.robot.util.TunableDouble;
 
@@ -87,6 +93,7 @@ public class Drive implements Mechanism {
           Math.max(
               Math.hypot(TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
               Math.hypot(TunerConstants.BackRight.LocationX, TunerConstants.BackRight.LocationY)));
+  private final DoubleArraySubscriber poseSub;
 
   // PathPlanner config constants
   private static final double ROBOT_MASS_KG = 74.088;
@@ -137,6 +144,10 @@ public class Drive implements Mechanism {
       GyroIO gyroIO,
       ModuleIO flModuleIO, ModuleIO frModuleIO, ModuleIO blModuleIO, ModuleIO brModuleIO) {
     this.gyroIO = gyroIO;
+    var table = NetworkTableInstance.getDefault().getTable("NapaVision");
+    this.poseSub = table.getDoubleArrayTopic("poseData").subscribe(new double[] {
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}); //[7]
+
     modules[0] = new Module(flModuleIO, 0, TunerConstants.FrontLeft);
     modules[1] = new Module(frModuleIO, 1, TunerConstants.FrontRight);
     modules[2] = new Module(blModuleIO, 2, TunerConstants.BackLeft);
@@ -218,6 +229,7 @@ public class Drive implements Mechanism {
     }
 
     // Update odometry
+    //TODO: LOG EVERYTHING FOR NEW VISION SYSTEM!!!
     double[] sampleTimestamps =
         modules[0].getOdometryTimestamps(); // All signals are sampled together
     int sampleCount = sampleTimestamps.length;
@@ -244,8 +256,9 @@ public class Drive implements Mechanism {
         rawGyroRotation = rawGyroRotation.plus(new Rotation2d(twist.dtheta));
       }
 
-      // Apply update
+      // Apply update - note: should these two be right after eachother?
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation.minus(offset), modulePositions);
+      updateWithNAPAPose(poseSub.get());
     }
 
     // Update gyro alert
@@ -386,6 +399,64 @@ public class Drive implements Mechanism {
   //   poseEstimator.addVisionMeasurement(
   //       visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
   // }
+
+//double stdDevFactor =
+        //     Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        // double linearStdDev = linearStdDevBaseline * stdDevFactor;
+        // double angularStdDev = angularStdDevBaseline * stdDevFactor;
+        // if (observation.type() == PoseObservationType.MEGATAG_2) {
+        //   linearStdDev *= linearStdDevMegatag2Factor;
+        //   angularStdDev *= angularStdDevMegatag2Factor;
+        // }
+        // if (cameraIndex < cameraStdDevFactors.length) {
+        //   linearStdDev *= cameraStdDevFactors[cameraIndex];
+        //   angularStdDev *= cameraStdDevFactors[cameraIndex];
+        // }
+
+        // // Send vision observation
+        // consumer.accept(
+        //     observation.pose().toPose2d(),
+        //     observation.timestamp(),
+        //     VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+
+  public void updateWithNAPAPose(double[] poseData) {
+    Pose2d pose = null;
+    // data = x,y,rot,avgDist,tagCount,type(as num) - 6
+    double timeStamp = poseData[3];
+    double avgTagDist = poseData[4];
+    double tagCount = poseData[5];
+    PoseObservationType tagType = 
+      poseData[6] == 1
+      ? PoseObservationType.MEGATAG_1 // 1
+      : poseData[6] == 2
+        ? PoseObservationType.MEGATAG_2 // 2
+        : poseData[6] == 3
+          ? PoseObservationType.PHOTONVISION // 3; 
+          : null;
+
+
+
+    double stdDevFactor =
+            Math.pow(avgTagDist, 2.0) / tagCount;
+        double linearStdDev = VisionConstants.linearStdDevBaseline * stdDevFactor;
+        double angularStdDev = VisionConstants.angularStdDevBaseline * stdDevFactor;
+        if (tagType == PoseObservationType.MEGATAG_2) {
+          linearStdDev *= VisionConstants.linearStdDevMegatag2Factor;
+          angularStdDev *= VisionConstants.angularStdDevMegatag2Factor;
+        }
+        // if (cameraIndex < cameraStdDevFactors.length) {
+        //   linearStdDev *= cameraStdDevFactors[cameraIndex];
+        //   angularStdDev *= cameraStdDevFactors[cameraIndex];
+        // }
+
+    if (poseData.length == 6) { // check the data is not a default array
+      pose = new Pose2d(poseData[0], poseData[1], new Rotation2d(poseData[2]));
+    }
+    if (pose != null && tagType != null) {
+      poseEstimator.addVisionMeasurement(
+        pose, RobotController.getTime() - 0.015, VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+    }
+  }
 
   /** Returns the maximum linear speed in meters per sec. */
   public double getMaxLinearSpeedMetersPerSec() {

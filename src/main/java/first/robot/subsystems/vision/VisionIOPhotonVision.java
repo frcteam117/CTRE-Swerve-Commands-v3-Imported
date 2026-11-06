@@ -12,6 +12,8 @@
 // import org.wpilib.math.geometry.Pose3d;
 // import org.wpilib.math.geometry.Rotation2d;
 // import org.wpilib.math.geometry.Transform3d;
+// import org.wpilib.networktables.DoubleArraySubscriber;
+
 // import java.util.HashSet;
 // import java.util.LinkedList;
 // import java.util.List;
@@ -35,7 +37,7 @@
 //   }
 
 //   @Override
-//   public void updateInputs(VisionIOInputs inputs) {
+//   public void updateInputs(VisionIOInputs inputs, DoubleArraySubscriber poseSub) {
 //     inputs.connected = camera.isConnected();
 
 //     // Read new camera observations
@@ -49,7 +51,7 @@
 //                 Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
 //                 Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
 //       } else {
-//         inputs.latestTargetObservation = new TargetObservation(Rotation2d.kZero, Rotation2d.kZero);
+//         inputs.latestTargetObservation = new TargetObservation(Rotation2d.ZERO, Rotation2d.ZERO);
 //       }
 
 //       // Add pose observation

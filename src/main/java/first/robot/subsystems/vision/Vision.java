@@ -17,6 +17,9 @@
 // import org.wpilib.math.geometry.Rotation2d;
 // import org.wpilib.math.numbers.N1;
 // import org.wpilib.math.numbers.N3;
+// import org.wpilib.networktables.DoubleArraySubscriber;
+// import org.wpilib.networktables.NetworkTableInstance;
+
 // // import org.wpilib.wpilibj.Alert;
 // // import org.wpilib.wpilibj.Alert.AlertType;
 // import first.robot.subsystems.vision.VisionIO.PoseObservationType;
@@ -24,13 +27,19 @@
 // import java.util.List;
 // import org.littletonrobotics.junction.Logger;
 
-// public class Vision extends Mechanism {
+// public class Vision implements Mechanism {
 //   private final VisionConsumer consumer;
 //   private final VisionIO[] io;
 //   private final VisionIOInputsAutoLogged[] inputs;
+  
+//   private final DoubleArraySubscriber poseSub;
+
 //   // private final Alert[] disconnectedAlerts;
 
 //   public Vision(VisionConsumer consumer, VisionIO... io) {
+//     var table = NetworkTableInstance.getDefault().getTable("NapaVision");
+//     this.poseSub = table.getDoubleArrayTopic("robotPose").subscribe(new double[] {0.0, 0.0, 0.0});
+
 //     this.consumer = consumer;
 //     this.io = io;
 
