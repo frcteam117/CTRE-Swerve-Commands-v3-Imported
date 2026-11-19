@@ -25,9 +25,9 @@ import org.wpilib.system.DataLogManager;
 import org.wpilib.tunable.Selectable;
 
 import first.robot.generated.TunerConstants;
-import first.robot.subsystems.can_range.RangeIO;
-import first.robot.subsystems.can_range.RangeIOCanRange;
-import first.robot.subsystems.can_range.RangeSubsystem;
+// import first.robot.subsystems.can_range.RangeIO;
+// import first.robot.subsystems.can_range.RangeIOCanRange;
+// import first.robot.subsystems.can_range.RangeSubsystem;
 // import first.robot.opmodes.PrintTeleOpMode;
 import first.robot.subsystems.drive.Drive;
 import first.robot.subsystems.drive.GyroIO;
@@ -55,7 +55,7 @@ public class Robot extends LoggedRobot {
 
   // private final Vision vision;
   
-  private final RangeSubsystem range;
+  // private final RangeSubsystem range;
 
   private final Selectable<Command> autoChooser = new Selectable<>();
 
@@ -91,7 +91,7 @@ public class Robot extends LoggedRobot {
         //         new VisionIOPhotonVision(
         //             VisionConstants.camera2Name, VisionConstants.robotToCamera2));
 
-        range = new RangeSubsystem(new RangeIOCanRange());
+        // range = new RangeSubsystem(new RangeIOCanRange());
 
         break;
 
@@ -113,7 +113,7 @@ public class Robot extends LoggedRobot {
             //         VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
             //     new VisionIOPhotonVisionSim(
             //         VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
-        range = null;
+        // range = null;
         break;
 
       default:
@@ -124,7 +124,7 @@ public class Robot extends LoggedRobot {
                 new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {});
         // vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
 
-        range = new RangeSubsystem(new RangeIO() {});
+        // range = new RangeSubsystem(new RangeIO() {});
         break;
     }
 
@@ -163,9 +163,9 @@ public class Robot extends LoggedRobot {
     // block in order for anything in the Command-based framework to work.
     // vision.periodic();
     // because the canrange has no sim implementation
-    if (Constants.currentMode != Constants.simMode) {
-      range.periodic();
-    }
+    // if (Constants.currentMode != Constants.simMode) {
+    //   range.periodic();
+    // }
     // ^^^ update before drive for pose estimation's sake?
     drive.periodic();
 

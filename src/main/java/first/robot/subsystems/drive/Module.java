@@ -23,8 +23,8 @@ import org.littletonrobotics.junction.Logger;
 
 public class Module {
   private final ModuleIO io;
-  // private final ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();
-  private final ModuleIOInputs inputs = new ModuleIOInputs();
+  private final ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();
+  // private final ModuleIOInputs inputs = new ModuleIOInputs();
   private final int index;
   private final SwerveModuleConstants<
           TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
@@ -58,7 +58,7 @@ public class Module {
 
   public void periodic() {
     io.updateInputs(inputs);
-    // Logger.processInputs("Drive/Module" + Integer.toString(index), inputs);
+    Logger.processInputs("Drive/Module" + Integer.toString(index), inputs);
 
     // Calculate positions for odometry
     int sampleCount = inputs.odometryTimestamps.length; // All signals are sampled together

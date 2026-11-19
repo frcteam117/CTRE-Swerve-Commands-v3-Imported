@@ -309,4 +309,23 @@ public class DriveCommands {
 //     Rotation2d lastAngle = Rotation2d.ZERO;
 //     double gyroDelta = 0.0;
 //   }
+    public static Command step1(Drive drive) {
+        return drive.run(coroutine -> {
+            System.out.println("step1");
+        }).named("step1Command");
+    }
+    public static Command step2(Drive drive) {
+        return drive.run(coroutine -> {
+            System.out.println("step2");
+        }).named("step2Command");
+    }
+
+    public static Command exampleFork(Drive drive) {
+        return drive.run(coroutine -> {
+            coroutine.fork(step1(drive));
+            coroutine.fork(step2(drive));
+            // coroutine.await(drive.driveToPose(examplePose2d));
+        }).named("Example Fork");
+    }
+
 }

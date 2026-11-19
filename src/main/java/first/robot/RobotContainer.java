@@ -78,6 +78,7 @@ public class RobotContainer {
              () -> -controller.getLeftY(),
              () -> -controller.getLeftX(),
              () -> -controller.getRightX()));
+    
     /*
     drive.setDefaultCommand(DriveCommands.joystickDriveAtAngleSequence(
                 drive,
@@ -95,7 +96,7 @@ public class RobotContainer {
     //             () -> -controller.getLeftX(),
     //             () -> -controller.getRightY(),
     //             () -> -controller.getRightX()));
-    
+    controller.circle().whileTrue(DriveCommands.exampleFork(drive));
     // driverController
     //     .rightBumper()
     //     .onTrue(
