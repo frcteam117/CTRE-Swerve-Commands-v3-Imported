@@ -4,6 +4,7 @@
 
 package first.robot;
 
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.StateMachine.State;
@@ -11,6 +12,7 @@ import org.wpilib.command3.StateMachine.State;
 // import org.wpilib.command3.Scheduler;
 // import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.command3.button.CommandNiDsPS5Controller;
+import org.wpilib.command3.button.RobotModeTriggers;
 import org.wpilib.driverstation.Gamepad;
 // import org.wpilib.framework.OpModeRobot;
 // import org.wpilib.framework.OpModeRobot.*;
@@ -81,14 +83,20 @@ public class RobotContainer {
              () -> -controller.getLeftY(),
              () -> -controller.getLeftX(),
              () -> -controller.getRightX()));
+    defaultState.onEnter(() -> Logger.recordOutput("state:","default"));
+
     State routine1 = driveStateMachine.addState(DriveCommands.routine1Command(drive));
+    routine1.onEnter(() -> Logger.recordOutput("state:","routine1"));
+
     State routine2 = driveStateMachine.addState(DriveCommands.routine2Command(drive));
+    routine2.onEnter(() -> Logger.recordOutput("state:","routine2"));
 
     defaultState.switchTo(routine1).when(controller.square());
     routine1.switchTo(routine2).when(controller.square());
     routine2.switchTo(defaultState).when(controller.square());
     
     driveStateMachine.setInitialState(defaultState); //***IMPORTANT***
+    RobotModeTriggers.teleop().retryWhileTrue(driveStateMachine); //***IMPORTANT*** // retryWhileTrue will make it resume as the default
     
     
     // drive.setDefaultCommand(
@@ -115,7 +123,7 @@ public class RobotContainer {
     //             () -> -controller.getLeftX(),
     //             () -> -controller.getRightY(),
     //             () -> -controller.getRightX()));
-    controller.circle().whileTrue(DriveCommands.exampleFork(drive));
+    controller.circle().onTrue(DriveCommands.exampleFork(drive));
     // driverController
     //     .rightBumper()
     //     .onTrue(

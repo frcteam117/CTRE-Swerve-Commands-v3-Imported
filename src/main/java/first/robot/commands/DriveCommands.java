@@ -119,13 +119,13 @@ public class DriveCommands {
   }
 
   public static Command routine1Command(Drive drive) {
-    return drive.run(
-        (coroutine) -> {
+    return drive.runRepeatedly(
+        () -> {
                    ChassisVelocities speeds =
                     new ChassisVelocities(
                         0,
                         0,
-                        Math.PI/5);
+                        2*Math.PI * Math.random());
                     boolean isFlipped =
                     MatchState.getAlliance().isPresent()
                         && MatchState.getAlliance().get() == Alliance.RED;
@@ -136,7 +136,7 @@ public class DriveCommands {
                             ? drive.getRotation().plus(new Rotation2d(Math.PI))
                             : drive.getRotation()));
 
-                    coroutine.yield(); // ***IMPORTANT***
+                    // coroutine.yield(); // ***IMPORTANT***
                })
                .whenCanceled(() -> {
                 Logger.recordOutput("Routine1 check", "working");
@@ -145,8 +145,8 @@ public class DriveCommands {
 
   }
   public static Command routine2Command(Drive drive) {
-    return drive.run(
-        (coroutine) -> {
+    return drive.runRepeatedly(
+        () -> {
                    ChassisVelocities speeds =
                     new ChassisVelocities(
                         0,
@@ -162,7 +162,7 @@ public class DriveCommands {
                             ? drive.getRotation().plus(new Rotation2d(Math.PI))
                             : drive.getRotation()));
 
-                    coroutine.yield(); // ***IMPORTANT***
+                    // coroutine.yield(); // ***IMPORTANT***
                })
                .named("routine2");
 
@@ -361,20 +361,21 @@ public class DriveCommands {
 //   }
     public static Command step1(Drive drive) {
         return drive.run(coroutine -> {
-            System.out.println("step1");
+            Logger.recordOutput("forkstep1:","check");
         }).named("step1Command");
     }
     public static Command step2(Drive drive) {
         return drive.run(coroutine -> {
-            System.out.println("step2");
+            Logger.recordOutput("forkstep"+Math.random(),"check");
         }).named("step2Command");
     }
 
     public static Command exampleFork(Drive drive) {
-        return drive.run(coroutine -> {
-            coroutine.fork(step1(drive));
-            coroutine.fork(step2(drive));
-            // coroutine.await(drive.driveToPose(examplePose2d));
+        return Command.noRequirements(coroutine -> {
+            coroutine.await(step1(drive));
+            coroutine.await(step2(drive));
+
+            coroutine.yield(); //***IMPORTANT***
         }).named("Example Fork");
     }
 
