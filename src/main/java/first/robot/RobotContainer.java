@@ -50,12 +50,11 @@ public class RobotContainer {
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(
-    StateMachine driveStateMachine,
     Drive drive,
     Selectable<Command> autoChooser,
     CommandNiDsPS5Controller controller) {
 
-    this.driveStateMachine = driveStateMachine;
+    this.driveStateMachine = new StateMachine("driveStateMachine");
     this.drive = drive;
     this.autoChooser = autoChooser;
     this.controller = controller;

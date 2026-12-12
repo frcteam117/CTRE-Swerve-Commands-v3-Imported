@@ -54,8 +54,6 @@ public class Robot extends LoggedRobot {
 
   private final Drive drive;
 
-  private final StateMachine driveStateMachine;
-
   // private final Vision vision;
   
   // private final RangeSubsystem range;
@@ -71,7 +69,6 @@ public class Robot extends LoggedRobot {
   public Robot() {
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
-    driveStateMachine = new StateMachine("driveStateMachine");
 
     switch (Constants.currentMode) {
       case REAL:
@@ -133,7 +130,6 @@ public class Robot extends LoggedRobot {
     }
 
     robotContainer = new RobotContainer(
-      driveStateMachine,
       drive, 
       autoChooser, 
       controller);
