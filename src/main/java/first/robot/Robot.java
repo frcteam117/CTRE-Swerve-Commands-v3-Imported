@@ -9,6 +9,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.StateMachine;
 import org.wpilib.command3.button.CommandNiDsPS5Controller;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
@@ -53,6 +54,8 @@ public class Robot extends LoggedRobot {
 
   private final Drive drive;
 
+  private final StateMachine driveStateMachine;
+
   // private final Vision vision;
   
   // private final RangeSubsystem range;
@@ -68,7 +71,8 @@ public class Robot extends LoggedRobot {
   public Robot() {
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
-    
+    driveStateMachine = new StateMachine("driveStateMachine");
+
     switch (Constants.currentMode) {
       case REAL:
         // Real robot, instantiate hardware IO implementations
@@ -128,7 +132,11 @@ public class Robot extends LoggedRobot {
         break;
     }
 
-    robotContainer = new RobotContainer(drive, autoChooser, controller);
+    robotContainer = new RobotContainer(
+      driveStateMachine,
+      drive, 
+      autoChooser, 
+      controller);
 
     // Start recording to data log
     DataLogManager.start();

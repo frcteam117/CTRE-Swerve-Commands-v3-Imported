@@ -118,6 +118,56 @@ public class DriveCommands {
 
   }
 
+  public static Command routine1Command(Drive drive) {
+    return drive.run(
+        (coroutine) -> {
+                   ChassisVelocities speeds =
+                    new ChassisVelocities(
+                        0,
+                        0,
+                        Math.PI/5);
+                    boolean isFlipped =
+                    MatchState.getAlliance().isPresent()
+                        && MatchState.getAlliance().get() == Alliance.RED;
+                        
+                    drive.runVelocity(
+                    speeds.toRobotRelative(
+                        isFlipped
+                            ? drive.getRotation().plus(new Rotation2d(Math.PI))
+                            : drive.getRotation()));
+
+                    coroutine.yield(); // ***IMPORTANT***
+               })
+               .whenCanceled(() -> {
+                Logger.recordOutput("Routine1 check", "working");
+               })
+               .named("routine1");
+
+  }
+  public static Command routine2Command(Drive drive) {
+    return drive.run(
+        (coroutine) -> {
+                   ChassisVelocities speeds =
+                    new ChassisVelocities(
+                        0,
+                        0,
+                        -Math.PI/5);
+                    boolean isFlipped =
+                    MatchState.getAlliance().isPresent()
+                        && MatchState.getAlliance().get() == Alliance.RED;
+                        
+                    drive.runVelocity(
+                    speeds.toRobotRelative(
+                        isFlipped
+                            ? drive.getRotation().plus(new Rotation2d(Math.PI))
+                            : drive.getRotation()));
+
+                    coroutine.yield(); // ***IMPORTANT***
+               })
+               .named("routine2");
+
+  }
+
   public static Command joystickDriveAtAngleCommand(
       Drive drive,
       DoubleSupplier xSupplier,

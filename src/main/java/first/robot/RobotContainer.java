@@ -5,6 +5,8 @@
 package first.robot;
 
 import org.wpilib.command3.Command;
+import org.wpilib.command3.StateMachine;
+import org.wpilib.command3.StateMachine.State;
 // import org.wpilib.command3.Coroutine;
 // import org.wpilib.command3.Scheduler;
 // import org.wpilib.command3.button.CommandGamepad;
@@ -40,17 +42,20 @@ import first.robot.subsystems.drive.Drive;
  */
 public class RobotContainer {
   private final Drive drive;// = new Drive();
-
+  private final StateMachine driveStateMachine;
 
   private final Selectable<Command> autoChooser;// = new Selectable<>();
 
   private final CommandNiDsPS5Controller controller;// = new CommandNiDsPS5Controller(0);
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
-  public RobotContainer(Drive drive,
-  Selectable<Command> autoChooser,
-  CommandNiDsPS5Controller controller) {
+  public RobotContainer(
+    StateMachine driveStateMachine,
+    Drive drive,
+    Selectable<Command> autoChooser,
+    CommandNiDsPS5Controller controller) {
 
+    this.driveStateMachine = driveStateMachine;
     this.drive = drive;
     this.autoChooser = autoChooser;
     this.controller = controller;
@@ -70,14 +75,29 @@ public class RobotContainer {
    */
   
   private void configureButtonBindings() {
-    // Grab the hatch when the Circle button is pressed.
-    // While holding R1, drive at half speed
-    drive.setDefaultCommand(
-         DriveCommands.joystickDriveCommand(
+    // add all (drive) states
+    State defaultState = driveStateMachine.addState(
+      DriveCommands.joystickDriveCommand(
              drive,
              () -> -controller.getLeftY(),
              () -> -controller.getLeftX(),
              () -> -controller.getRightX()));
+    State routine1 = driveStateMachine.addState(DriveCommands.routine1Command(drive));
+    State routine2 = driveStateMachine.addState(DriveCommands.routine2Command(drive));
+
+    defaultState.switchTo(routine1).when(controller.square());
+    routine1.switchTo(routine2).when(controller.square());
+    routine2.switchTo(defaultState).when(controller.square());
+    
+    driveStateMachine.setInitialState(defaultState); //***IMPORTANT***
+    
+    
+    // drive.setDefaultCommand(
+    //      DriveCommands.joystickDriveCommand(
+    //          drive,
+    //          () -> -controller.getLeftY(),
+    //          () -> -controller.getLeftX(),
+    //          () -> -controller.getRightX()));
     
     /*
     drive.setDefaultCommand(DriveCommands.joystickDriveAtAngleSequence(
