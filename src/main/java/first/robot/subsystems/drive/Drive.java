@@ -379,13 +379,13 @@ public class Drive implements Mechanism {
   }
 
   /** Adds a new timestamped vision measurement. */
-  // public void addVisionMeasurement(
-  //     Pose2d visionRobotPoseMeters,
-  //     double timestampSeconds,
-  //     Matrix<N3, N1> visionMeasurementStdDevs) {
-  //   poseEstimator.addVisionMeasurement(
-  //       visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
-  // }
+  public void addVisionMeasurement(
+      Pose2d visionRobotPoseMeters,
+      double timestampSeconds,
+      Matrix<N3, N1> visionMeasurementStdDevs) {
+    poseEstimator.addVisionMeasurement(
+        visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
+  }
 
   /** Returns the maximum linear speed in meters per sec. */
   public double getMaxLinearSpeedMetersPerSec() {

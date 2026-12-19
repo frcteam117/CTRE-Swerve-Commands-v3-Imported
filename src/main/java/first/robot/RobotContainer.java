@@ -28,11 +28,13 @@ import org.wpilib.tunable.Selectable;
 // import org.wpilib.math.geometry.Rotation2d;
 
 import first.robot.commands.DriveCommands;
+import first.robot.subsystems.claw.ClawSubsystem;
 // import first.robot.generated.TunerConstants;
 import first.robot.subsystems.drive.Drive;
 // import first.robot.subsystems.drive.ModuleIO;
 // import first.robot.subsystems.drive.ModuleIOSim;
 // import first.robot.subsystems.drive.ModuleIOTalonFX;
+import first.robot.subsystems.elevatorSuperstructure.superstructure.SuperstructureSubsystem;
 
 // import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 // import first.robot.opmodes.PrintTeleOpMode;
@@ -44,6 +46,11 @@ import first.robot.subsystems.drive.Drive;
  */
 public class RobotContainer {
   private final Drive drive;// = new Drive();
+
+  private final ClawSubsystem claw;
+
+  private final SuperstructureSubsystem soup;
+
   private final StateMachine driveStateMachine;
 
   private final Selectable<Command> autoChooser;// = new Selectable<>();
@@ -53,11 +60,15 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer(
     Drive drive,
+    ClawSubsystem claw,
+    SuperstructureSubsystem soup,
     Selectable<Command> autoChooser,
     CommandNiDsPS5Controller controller) {
 
     this.driveStateMachine = new StateMachine("driveStateMachine");
     this.drive = drive;
+    this.claw = claw;
+    this.soup = soup;
     this.autoChooser = autoChooser;
     this.controller = controller;
     // Configure the button bindings
@@ -77,6 +88,8 @@ public class RobotContainer {
   
   private void configureButtonBindings() {
     // add all (drive) states
+    claw.setDefaultCommand(claw.stop(claw));
+
     State defaultState = driveStateMachine.addState(
       DriveCommands.joystickDriveCommand(
              drive,
@@ -123,7 +136,21 @@ public class RobotContainer {
     //             () -> -controller.getLeftX(),
     //             () -> -controller.getRightY(),
     //             () -> -controller.getRightX()));
-    controller.circle().onTrue(DriveCommands.exampleFork(drive));
+    // controller.circle().onTrue(DriveCommands.exampleFork(drive));
+
+    controller.dpadLeft().whileTrue(claw.runForward(claw));
+    controller.povUp().whileTrue(soup.ElevatorTop(soup));
+    controller.povRight().whileTrue(soup.ElevatorMid(soup));
+    controller.povDown().whileTrue(soup.ElevatorBottom(soup));
+
+    // 2,4,6
+    controller.povUpRight().whileTrue(soup.ArmDown(soup));
+    controller.povDownRight().whileTrue(soup.ArmMid(soup));
+    controller.povDownLeft().whileTrue(soup.ArmUp(soup));
+    // 1,3,5
+    controller.triangle().whileTrue(soup.WristMid(soup));
+    controller.square().whileTrue(soup.WristDown(soup));
+    controller.cross().whileTrue(soup.WristUp(soup));
     // driverController
     //     .rightBumper()
     //     .onTrue(

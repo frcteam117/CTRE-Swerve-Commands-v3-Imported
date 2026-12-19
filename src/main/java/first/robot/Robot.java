@@ -26,6 +26,9 @@ import org.wpilib.system.DataLogManager;
 import org.wpilib.tunable.Selectable;
 
 import first.robot.generated.TunerConstants;
+import first.robot.subsystems.claw.ClawIO;
+import first.robot.subsystems.claw.ClawIOSim;
+import first.robot.subsystems.claw.ClawSubsystem;
 // import first.robot.subsystems.can_range.RangeIO;
 // import first.robot.subsystems.can_range.RangeIOCanRange;
 // import first.robot.subsystems.can_range.RangeSubsystem;
@@ -36,11 +39,25 @@ import first.robot.subsystems.drive.GyroIOPigeon2;
 import first.robot.subsystems.drive.ModuleIO;
 import first.robot.subsystems.drive.ModuleIOSim;
 import first.robot.subsystems.drive.ModuleIOTalonFX;
-// import first.robot.subsystems.vision.Vision;
-// import first.robot.subsystems.vision.VisionConstants;
-// import first.robot.subsystems.vision.VisionIO;
-// import first.robot.subsystems.vision.VisionIOPhotonVision;
-// import first.robot.subsystems.vision.VisionIOPhotonVisionSim;
+import first.robot.subsystems.vision.Vision;
+import first.robot.subsystems.vision.VisionConstants;
+import first.robot.subsystems.vision.VisionIO;
+import first.robot.subsystems.vision.VisionIOPhotonVision;
+import first.robot.subsystems.vision.VisionIOPhotonVisionSim;
+import first.robot.subsystems.claw.ClawIOTalonFX;
+import first.robot.subsystems.elevatorSuperstructure.arm.ArmConstants;
+import first.robot.subsystems.elevatorSuperstructure.arm.ArmIO;
+import first.robot.subsystems.elevatorSuperstructure.arm.ArmIOSim;
+import first.robot.subsystems.elevatorSuperstructure.arm.ArmIOTalonFX;
+import first.robot.subsystems.elevatorSuperstructure.elevator.ElevatorConstants;
+import first.robot.subsystems.elevatorSuperstructure.elevator.ElevatorIO;
+import first.robot.subsystems.elevatorSuperstructure.elevator.ElevatorIOSim;
+import first.robot.subsystems.elevatorSuperstructure.elevator.ElevatorIOTalonFX;
+import first.robot.subsystems.elevatorSuperstructure.superstructure.SuperstructureSubsystem;
+import first.robot.subsystems.elevatorSuperstructure.wrist.WristConstants;
+import first.robot.subsystems.elevatorSuperstructure.wrist.WristIO;
+import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOSim;
+import first.robot.subsystems.elevatorSuperstructure.wrist.WristIOTalonFX;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -51,10 +68,18 @@ public class Robot extends LoggedRobot {
   private Command autonomousCommand;
 
   private final RobotContainer robotContainer;
+  
+  private final ElevatorConstants elevatorConstants = new ElevatorConstants();
+  private final ArmConstants armConstants = new ArmConstants();
+  private final WristConstants wristConstants = new WristConstants();
+
+  private final SuperstructureSubsystem soup;
 
   private final Drive drive;
 
-  // private final Vision vision;
+  private final ClawSubsystem claw;
+
+  private final Vision vision;
   
   // private final RangeSubsystem range;
 
@@ -82,18 +107,22 @@ public class Robot extends LoggedRobot {
                 new ModuleIOTalonFX(TunerConstants.FrontRight),
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
-        // vision =
-        //     new Vision(
-        //         drive::addVisionMeasurement,
-        //         new VisionIOPhotonVision(
-        //             VisionConstants.camera0Name, VisionConstants.robotToCamera0),
-        //         new VisionIOPhotonVision(
-        //             VisionConstants.camera1Name, VisionConstants.robotToCamera1),
-        //         new VisionIOPhotonVision(
-        //             VisionConstants.camera2Name, VisionConstants.robotToCamera2));
+        vision =
+            new Vision(
+                drive::addVisionMeasurement,
+                new VisionIOPhotonVision(
+                    VisionConstants.camera0Name, VisionConstants.robotToCamera0),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1),
+                new VisionIOPhotonVision(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2)
+                    );
 
         // range = new RangeSubsystem(new RangeIOCanRange());
-
+        claw = new ClawSubsystem(new ClawIOTalonFX());
+        soup =
+            new SuperstructureSubsystem(
+                new ElevatorIOTalonFX(), new ArmIOTalonFX(), new WristIOTalonFX());
         break;
 
       case SIM:
@@ -105,15 +134,21 @@ public class Robot extends LoggedRobot {
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
-            // vision =
-            // new Vision(
-            //     drive::addVisionMeasurement,
-            //     new VisionIOPhotonVisionSim(
-            //         VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
-            //     new VisionIOPhotonVisionSim(
-            //         VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
-            //     new VisionIOPhotonVisionSim(
-            //         VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
+            vision =
+            new Vision(
+                drive::addVisionMeasurement,
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose),
+                new VisionIOPhotonVisionSim(
+                    VisionConstants.camera2Name, VisionConstants.robotToCamera2, drive::getPose));
+
+            claw = new ClawSubsystem(new ClawIOSim());
+
+            soup =
+            new SuperstructureSubsystem(
+                new ElevatorIOSim(), new ArmIOSim(), new WristIOSim());
         // range = null;
         break;
 
@@ -123,14 +158,19 @@ public class Robot extends LoggedRobot {
             new Drive(
                 new GyroIO() {},
                 new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {}, new ModuleIO() {});
-        // vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
-
+        vision = new Vision(drive::addVisionMeasurement, new VisionIO[] {});
+        claw = new ClawSubsystem(new ClawIO() {});
+        soup =
+            new SuperstructureSubsystem(
+                new ElevatorIO() {}, new ArmIO() {}, new WristIO() {});
         // range = new RangeSubsystem(new RangeIO() {});
         break;
     }
 
     robotContainer = new RobotContainer(
-      drive, 
+      drive,
+      claw,
+      soup,
       autoChooser, 
       controller);
 
@@ -172,6 +212,8 @@ public class Robot extends LoggedRobot {
     // }
     // ^^^ update before drive for pose estimation's sake?
     drive.periodic();
+    claw.periodic();
+    soup.periodic();
 
 
     Scheduler.getDefault().run();
